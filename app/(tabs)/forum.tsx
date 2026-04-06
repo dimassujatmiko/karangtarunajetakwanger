@@ -6,7 +6,6 @@ import {
   Dimensions,
   ViewStyle,
   TextStyle,
-  TextInput
 } from 'react-native';
 import { Text, View } from '@/components/Themed';
 import { Ionicons } from '@expo/vector-icons';
@@ -20,10 +19,10 @@ const { width } = Dimensions.get('window');
 
 // Mock Data for Discussion Topics
 const FORUM_TOPICS = [
-  { id: '1', title: 'Persiapan Halal Bihalal 2026', lastMsg: 'Budi: Kita butuh tenda tambahan...', time: '10m', participants: 12, category: 'Kegiatan' },
-  { id: '2', title: 'Laporan Lampu Jalan RW 05', lastMsg: 'Admin: Sudah diproses ke kelurahan.', time: '1h', participants: 8, category: 'Warga' },
-  { id: '3', title: 'Turnamen Badminton Antar RT', lastMsg: 'Siska: Jadwal pendaftaran dibuka!', time: 'Yesterday', participants: 24, category: 'Olahraga' },
-  { id: '4', title: 'Diskusi Iuran Kas (Maintenance)', lastMsg: 'Joko: Setuju dengan penyesuaian.', time: '2d', participants: 15, category: 'Keuangan' },
+  { id: '1', title: 'Persiapan Halal Bihalal 2026', lastMsg: 'Budi: Kita butuh tenda tambahan...', time: '10m', participants: 12, category: 'Kegiatan', unreadCount: 5 },
+  { id: '2', title: 'Laporan Lampu Jalan RW 05', lastMsg: 'Admin: Sudah diproses ke kelurahan.', time: '1h', participants: 8, category: 'Warga', unreadCount: 0 },
+  { id: '3', title: 'Turnamen Badminton Antar RT', lastMsg: 'Siska: Jadwal pendaftaran dibuka!', time: 'Yesterday', participants: 24, category: 'Olahraga', unreadCount: 12 },
+  { id: '4', title: 'Diskusi Iuran Kas (Maintenance)', lastMsg: 'Joko: Setuju dengan penyesuaian.', time: '2d', participants: 15, category: 'Keuangan', unreadCount: 2 },
 ];
 
 export default function ForumScreen() {
@@ -34,7 +33,7 @@ export default function ForumScreen() {
   const [activeFilter, setActiveFilter] = useState('Semua');
 
   return (
-    <View style={[styles.container as ViewStyle, { backgroundColor: colors.background }]}>
+    <View style={[styles.container as ViewStyle, { backgroundColor: '#f8fafc' }]}>
       <Stack.Screen options={{ headerShown: false }} />
       
       {/* 🏙️ PREMIUM FORUM HEADER */}
@@ -60,7 +59,10 @@ export default function ForumScreen() {
         </View>
       </LinearGradient>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent as ViewStyle}>
+      <ScrollView 
+        showsVerticalScrollIndicator={false} 
+        contentContainerStyle={styles.scrollContent as ViewStyle}
+      >
         
         {/* 🏷️ CATEGORY TABS */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabScroll as ViewStyle}>
@@ -84,7 +86,7 @@ export default function ForumScreen() {
             <TouchableOpacity 
               key={topic.id} 
               onPress={() => router.push({ pathname: '/community/forum/[id]', params: { id: topic.id, title: topic.title } })}
-              style={[styles.topicCard as ViewStyle, { backgroundColor: colors.card, borderColor: colors.border }]}
+              style={[styles.topicCard as ViewStyle, { backgroundColor: '#fff', borderColor: '#f1f5f9' }]}
             >
               <View style={styles.topicHeader as ViewStyle}>
                 <View style={[styles.categoryBadge as ViewStyle, { backgroundColor: colors.hero + '15' }]}>
@@ -93,7 +95,15 @@ export default function ForumScreen() {
                 <Text style={styles.timeText as TextStyle}>{topic.time}</Text>
               </View>
               
-              <Text style={[styles.topicTitle as TextStyle, { color: colors.text }]}>{topic.title}</Text>
+              <View style={styles.titleWithBadgeRow as ViewStyle}>
+                <Text style={[styles.topicTitle as TextStyle, { color: '#1e293b' }]}>{topic.title}</Text>
+                {topic.unreadCount > 0 && (
+                  <View style={[styles.unreadBadge as ViewStyle, { backgroundColor: colors.hero }]}>
+                    <Text style={styles.unreadBadgeText as TextStyle}>{topic.unreadCount}</Text>
+                  </View>
+                )}
+              </View>
+
               <Text style={styles.lastMsgText as TextStyle} numberOfLines={1}>{topic.lastMsg}</Text>
               
               <View style={styles.cardFooter as ViewStyle}>
@@ -101,7 +111,9 @@ export default function ForumScreen() {
                   <Ionicons name="people-outline" size={14} color="#94a3b8" />
                   <Text style={styles.participantText as TextStyle}>{topic.participants} warga bergabung</Text>
                 </View>
-                <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.hero} />
+                <View style={styles.chatIconWrapper as ViewStyle}>
+                  <Ionicons name="chatbubble-ellipses-outline" size={18} color={topic.unreadCount > 0 ? colors.hero : '#94a3b8'} />
+                </View>
               </View>
             </TouchableOpacity>
           ))}
@@ -158,11 +170,15 @@ const styles = StyleSheet.create({
   categoryBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 },
   categoryText: { fontSize: 10, fontWeight: '800', textTransform: 'uppercase' },
   timeText: { fontSize: 11, color: '#94a3b8', fontWeight: '600' },
-  topicTitle: { fontSize: 16, fontWeight: '800', marginBottom: 6 },
+  titleWithBadgeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, backgroundColor: 'transparent' },
+  topicTitle: { fontSize: 16, fontWeight: '800', flex: 1, marginRight: 10 },
+  unreadBadge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: '#f59e0b', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 6 },
+  unreadBadgeText: { color: '#fff', fontSize: 10, fontWeight: '900' },
   lastMsgText: { fontSize: 13, color: '#64748b', fontWeight: '500', marginBottom: 16 },
   cardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'transparent', borderTopWidth: 1, borderTopColor: '#f1f5f9', paddingTop: 12 },
   participantRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'transparent' },
   participantText: { fontSize: 12, color: '#94a3b8', fontWeight: '600', marginLeft: 6 },
+  chatIconWrapper: { backgroundColor: 'transparent' },
   fab: {
     position: 'absolute',
     bottom: 30,

@@ -4,20 +4,26 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
+  LayoutAnimation,
+  Platform,
+  UIManager,
   ViewStyle,
   TextStyle,
   View, // Standard View
 } from 'react-native';
-import { Text, View as ThemedView } from '@/components/Themed'; // Themed View as alias
+import { Text, View as ThemedView } from '@/components/Themed';
 import { Ionicons } from '@expo/vector-icons';
-import Colors from '../../constants/Colors';
 import { Stack, useRouter } from 'expo-router';
-import { useColorScheme } from '@/components/useColorScheme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const { width } = Dimensions.get('window');
-const THEME_GREEN = '#064e4b';
-const ACCENT_GREEN = '#10b981';
+const THEME_GREEN = '#075e54'; // WhatsApp Dark Green
+const WA_GREEN = '#25d366';    // WhatsApp Light Green
+const WA_BLUE = '#34b7f1';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 const POLLS_DATA = [
   {
@@ -27,33 +33,33 @@ const POLLS_DATA = [
     endsIn: '2 hari lagi',
     status: 'Aktif',
     options: [
-      { id: 'a', text: 'Hijau Tosca Karang Taruna', votes: 85 },
-      { id: 'b', text: 'Biru Langit Clean', votes: 42 },
-      { id: 'c', text: 'Abu-abu Modern', votes: 15 },
+      { id: 'a', text: 'Hijau Tosca Karang Taruna', votes: 85, voters: ['JD', 'AS', 'MT'] },
+      { id: 'b', text: 'Biru Langit Clean', votes: 42, voters: ['RK'] },
+      { id: 'c', text: 'Abu-abu Modern', votes: 15, voters: [] },
     ],
     voted: 'a',
   },
   {
     id: '2',
-    question: 'Siapa kandidat favorit Anda untuk Logo Baru Unit 05 Jetakwanger?',
+    question: 'Kandidat favorit untuk Logo Baru Unit 05 Jetakwanger?',
     totalVotes: 210,
     endsIn: '5 jam lagi',
     status: 'Aktif',
     options: [
-      { id: 'a', text: 'Karya Ahmad (Minimalist)', votes: 98 },
-      { id: 'b', text: 'Karya Budi (Classical)', votes: 112 },
+      { id: 'a', text: 'Karya Ahmad (Minimalist)', votes: 98, voters: ['L', 'B'] },
+      { id: 'b', text: 'Karya Budi (Classical)', votes: 112, voters: ['K', 'S', 'P'] },
     ],
     voted: null,
   },
   {
     id: '3',
-    question: 'Penetapan jadwal kerja bakti bulanan periode Mei.',
-    totalVotes: 120,
+    question: 'Siapa nama Maskot Unit 05 Jetakwanger?',
+    totalVotes: 50,
     endsIn: 'Selesai',
     status: 'Ditutup',
     options: [
-      { id: 'a', text: 'Minggu Pertama', votes: 80 },
-      { id: 'b', text: 'Minggu Kedua', votes: 40 },
+      { id: 'a', text: 'Si Bagus', votes: 35, voters: ['A','M'] },
+      { id: 'b', text: 'Si Jago', votes: 15, voters: ['W'] },
     ],
     voted: 'a',
   },
@@ -62,172 +68,197 @@ const POLLS_DATA = [
 export default function VotingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [expandedId, setExpandedId] = useState<string | null>(POLLS_DATA[0].id);
+
+  const toggleExpand = (id: string) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setExpandedId(expandedId === id ? null : id);
+  };
 
   return (
-    <ThemedView style={[styles.container as ViewStyle, { backgroundColor: THEME_GREEN }]}>
+    <ThemedView style={[styles.container as ViewStyle, { backgroundColor: '#f0f2f5' }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
-      {/* 🏛️ CUSTOM PREMIUM HEADER */}
-      <View style={[styles.customHeader as ViewStyle, { paddingTop: insets.top + 10 }]}>
-        <TouchableOpacity 
-          style={styles.backBtn as ViewStyle}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="chevron-back" size={26} color="#fff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitleText as TextStyle}>Pemungutan Suara</Text>
-        <TouchableOpacity style={styles.addBtn as ViewStyle}>
-          <Ionicons name="stats-chart-outline" size={24} color="#fff" />
-        </TouchableOpacity>
+      {/* 🏛️ WHATSAPP STYLE HEADER */}
+      <View style={[styles.waHeader as ViewStyle, { paddingTop: insets.top + 10 }]}>
+        <View style={styles.waHeaderTop as ViewStyle}>
+          <TouchableOpacity onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={24} color="#fff" />
+          </TouchableOpacity>
+          <Text style={styles.waHeaderTitle as TextStyle}>Pemungutan Suara</Text>
+          <Ionicons name="ellipsis-vertical" size={20} color="#fff" />
+        </View>
       </View>
 
       <ScrollView 
         showsVerticalScrollIndicator={false} 
         contentContainerStyle={{ paddingBottom: 100 }}
       >
-        <View style={styles.heroSummary as ViewStyle}>
-          <Text style={styles.heroTitle as TextStyle}>Suara Warga</Text>
-          <Text style={styles.heroSubtitle as TextStyle}>Berikan aspirasi dan pilihan Anda untuk kemajuan lingkungan Jetakwanger.</Text>
-        </View>
-
-        <View style={[styles.mainContentWrapper as ViewStyle, { backgroundColor: '#f8fafc' }]}>
-          <View style={styles.infoPill as ViewStyle}>
-            <Ionicons name="information-circle" size={18} color={THEME_GREEN} />
-            <Text style={styles.infoPillText as TextStyle}>Satu warga hanya memiliki hak untuk satu kali suara per sesi.</Text>
-          </View>
-
+        <View style={styles.contentBody}>
           {POLLS_DATA.map(poll => (
-            <PollCard key={poll.id} poll={poll} />
+            <WAPollAccordionItem 
+              key={poll.id} 
+              poll={poll} 
+              isExpanded={expandedId === poll.id}
+              onToggle={() => toggleExpand(poll.id)}
+            />
           ))}
+
+          <View style={styles.integrityBadge}>
+            <Ionicons name="shield-checkmark" size={16} color="#667781" />
+            <Text style={styles.integrityText}>Terakhir diperbarui: Hari ini, 17:00</Text>
+          </View>
         </View>
       </ScrollView>
     </ThemedView>
   );
 }
 
-function PollCard({ poll }: { poll: any }) {
+function WAPollAccordionItem({ poll, isExpanded, onToggle }: { poll: any, isExpanded: boolean, onToggle: () => void }) {
   const isClosed = poll.status === 'Ditutup';
 
   return (
-    <View style={styles.pollCard as ViewStyle}>
-      <View style={styles.pollCardHeader as ViewStyle}>
-        <View style={[styles.statusBadge as ViewStyle, { backgroundColor: isClosed ? '#f1f5f9' : ACCENT_GREEN + '15' }]}>
-          <Text style={[styles.statusBadgeText as TextStyle, { color: isClosed ? '#94a3b8' : ACCENT_GREEN }]}>{poll.status}</Text>
+    <View style={styles.waPollCard as ViewStyle}>
+      <TouchableOpacity 
+        activeOpacity={0.9} 
+        onPress={onToggle}
+        style={styles.waPollHeaderArea as ViewStyle}
+      >
+        <View style={styles.waPollHeader as ViewStyle}>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons name="stats-chart" size={16} color={isClosed ? '#667781' : WA_BLUE} />
+            <Text style={[styles.waTypeLabel as TextStyle, isClosed && { color: '#667781' }]}>
+              {isClosed ? 'Polling Selesai' : 'Polling Aktif'}
+            </Text>
+            <View style={styles.waDot as ViewStyle} />
+            <Text style={styles.waEndsText as TextStyle}>{poll.endsIn}</Text>
+          </View>
+          <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={18} color="#667781" />
         </View>
-        <Text style={styles.endsInText as TextStyle}>{poll.endsIn}</Text>
-      </View>
 
-      <Text style={styles.pollQuestion as TextStyle}>{poll.question}</Text>
+        <Text style={styles.waQuestionText as TextStyle}>{poll.question}</Text>
+        
+        {!isExpanded && (
+          <Text style={styles.waSummaryText as TextStyle}>{poll.totalVotes} Suara telah masuk</Text>
+        )}
+      </TouchableOpacity>
+
+      {isExpanded && (
+        <View style={styles.expandedOptions as ViewStyle}>
+          <View style={styles.waOptionsList as ViewStyle}>
+            {poll.options.map((opt: any) => (
+              <WAOption key={opt.id} option={opt} total={poll.totalVotes} isSelected={poll.voted === opt.id} isDisabled={isClosed} />
+            ))}
+          </View>
+
+          <TouchableOpacity style={styles.waViewVotesBtn as ViewStyle}>
+            <Text style={styles.waViewVotesText as TextStyle}>Lihat rincian pemilih ({poll.totalVotes})</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+function WAOption({ option, total, isSelected, isDisabled }: { option: any, total: number, isSelected: boolean, isDisabled: boolean }) {
+  const percentage = Math.round((option.votes / total) * 100);
+
+  return (
+    <TouchableOpacity 
+      activeOpacity={isDisabled ? 1 : 0.7} 
+      style={[styles.waOptionItem]}
+      disabled={isDisabled}
+    >
+      <View style={styles.waOptionLeft as ViewStyle}>
+        <View style={[styles.waCircle as ViewStyle, isSelected && styles.waCircleSelected]}>
+          {isSelected && <Ionicons name="checkmark" size={14} color="#fff" />}
+        </View>
+      </View>
       
-      <View style={styles.optionsContainer as ViewStyle}>
-        {poll.options.map((opt: any) => {
-          const percentage = Math.round((opt.votes / poll.totalVotes) * 100);
-          const isSelected = poll.voted === opt.id;
-          
-          return (
-            <TouchableOpacity 
-              key={opt.id} 
-              style={[styles.optionItem as ViewStyle, isSelected && styles.optionSelected]}
-              activeOpacity={0.7}
-              disabled={isClosed}
-            >
-              <View style={styles.optionInfoLine as ViewStyle}>
-                <Text style={[styles.optionText as TextStyle, isSelected && { color: THEME_GREEN, fontWeight: '700' }]}>{opt.text}</Text>
-                <Text style={styles.optionPercent as TextStyle}>{percentage}%</Text>
-              </View>
-              <View style={styles.progressBarWrapper as ViewStyle}>
-                <View style={[styles.progressBarFill as ViewStyle, { width: `${percentage}%`, backgroundColor: isSelected ? THEME_GREEN : '#e2e8f0' }]} />
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      <View style={styles.pollFooter as ViewStyle}>
-        <View style={styles.voteStats as ViewStyle}>
-          <Ionicons name="people" size={16} color="#94a3b8" />
-          <Text style={styles.voteStatsText as TextStyle}>{poll.totalVotes} Warga berpartisipasi</Text>
+      <View style={styles.waOptionRight as ViewStyle}>
+        <Text style={styles.waOptionText as TextStyle}>{option.text}</Text>
+        
+        <View style={styles.waProgressContainer as ViewStyle}>
+          <View style={styles.waProgressBg as ViewStyle}>
+            <View style={[styles.waProgressFill as ViewStyle, { width: `${percentage}%`, backgroundColor: isSelected ? WA_GREEN : '#e9edef' }]} />
+          </View>
+          <Text style={styles.waPercentText as TextStyle}>{option.votes}</Text>
         </View>
-        {poll.voted && (
-          <View style={styles.votedIndicator as ViewStyle}>
-            <Ionicons name="checkmark-done-circle" size={18} color={THEME_GREEN} />
-            <Text style={styles.votedIndicatorText as TextStyle}>Sudah Memilih</Text>
+
+        {option.voters.length > 0 && (
+          <View style={styles.voterAvatars as ViewStyle}>
+            {option.voters.slice(0, 3).map((v: string, i: number) => (
+              <View key={i} style={[styles.voterDot as ViewStyle, { backgroundColor: ['#ff9b9b', '#9bafff', '#9bff9b'][i % 3], marginLeft: i === 0 ? 0 : -6 }]}>
+                <Text style={styles.voterInitial as TextStyle}>{v[0]}</Text>
+              </View>
+            ))}
           </View>
         )}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  customHeader: {
+  waHeader: {
+    backgroundColor: THEME_GREEN,
+    paddingHorizontal: 15,
+    paddingBottom: 15,
+  },
+  waHeaderTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingBottom: 15,
   },
-  backBtn: { width: 44, height: 44, justifyContent: 'center' },
-  headerTitleText: { color: '#fff', fontSize: 18, fontWeight: '900' },
-  addBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'flex-end' },
-  heroSummary: { paddingHorizontal: 25, paddingBottom: 40 },
-  heroTitle: { fontSize: 28, fontWeight: '900', color: '#fff', marginBottom: 8 },
-  heroSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.6)', fontWeight: '400', lineHeight: 22 },
-  mainContentWrapper: { borderTopLeftRadius: 35, borderTopRightRadius: 35, padding: 22, paddingTop: 30, minHeight: 800 },
-  infoPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    padding: 14,
-    borderRadius: 16,
-    marginBottom: 25,
-    borderWidth: 1,
-    borderColor: '#e2e8f0',
+  waHeaderTitle: {
+    flex: 1,
+    marginLeft: 20,
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#fff',
   },
-  infoPillText: { fontSize: 12, color: '#64748b', marginLeft: 10, fontWeight: '500', flex: 1 },
-  pollCard: {
+  contentBody: { padding: 15 },
+  waPollCard: {
     backgroundColor: '#fff',
-    borderRadius: 24,
-    padding: 20,
-    marginBottom: 20,
+    borderRadius: 15,
+    marginBottom: 15,
     borderWidth: 1,
-    borderColor: '#f1f5f9',
+    borderColor: '#e9edef',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.03,
-    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
     elevation: 2,
     overflow: 'hidden',
   },
-  pollCardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15, backgroundColor: '#fff' },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  statusBadgeText: { fontSize: 10, fontWeight: '700' },
-  endsInText: { fontSize: 11, color: '#94a3b8', fontWeight: '500' },
-  pollQuestion: { fontSize: 18, fontWeight: '900', color: '#1e293b', marginBottom: 20, lineHeight: 26, backgroundColor: '#fff' },
-  optionsContainer: { marginBottom: 20, backgroundColor: '#fff' },
-  optionItem: { marginBottom: 16, backgroundColor: '#fff', borderRadius: 16, padding: 12, borderWidth: 1, borderColor: '#f1f5f9' },
-  optionSelected: {
-    backgroundColor: '#ecfdf5',
-    borderColor: '#10b981',
-    borderWidth: 2,
-  },
-  optionInfoLine: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8, backgroundColor: 'transparent' },
-  optionText: { fontSize: 14, color: '#475569', fontWeight: '500' },
-  optionPercent: { fontSize: 14, color: '#1e293b', fontWeight: '900' },
-  progressBarWrapper: { height: 8, backgroundColor: '#f1f5f9', borderRadius: 4, overflow: 'hidden' },
-  progressBarFill: { height: '100%', borderRadius: 4 },
-  pollFooter: {
+  waPollHeaderArea: { padding: 15 },
+  waPollHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  waTypeLabel: { fontSize: 12, color: WA_BLUE, fontWeight: '700', marginLeft: 8 },
+  waDot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: '#667781', marginHorizontal: 8 },
+  waEndsText: { fontSize: 12, color: '#667781', fontWeight: '500' },
+  waQuestionText: { fontSize: 17, fontWeight: '900', color: '#111b21', marginBottom: 8, lineHeight: 24 },
+  waSummaryText: { fontSize: 13, color: '#667781', fontWeight: '500' },
+  expandedOptions: { padding: 15, paddingTop: 0 },
+  waOptionsList: { marginBottom: 10 },
+  waOptionItem: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: 15,
-    borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
-    backgroundColor: '#fff',
+    marginBottom: 15,
   },
-  voteStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff' },
-  voteStatsText: { fontSize: 11, color: '#94a3b8', marginLeft: 6, fontWeight: '500' },
-  votedIndicator: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff' },
-  votedIndicatorText: { fontSize: 11, color: THEME_GREEN, marginLeft: 6, fontWeight: '900' },
+  waOptionLeft: { width: 34, alignItems: 'flex-start', paddingTop: 4 },
+  waCircle: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#adb5bd', justifyContent: 'center', alignItems: 'center' },
+  waCircleSelected: { backgroundColor: WA_GREEN, borderColor: WA_GREEN },
+  waOptionRight: { flex: 1 },
+  waOptionText: { fontSize: 15, color: '#111b21', fontWeight: '500', marginBottom: 6 },
+  waProgressContainer: { flexDirection: 'row', alignItems: 'center' },
+  waProgressBg: { flex: 1, height: 10, backgroundColor: '#f0f2f5', borderRadius: 5, overflow: 'hidden', marginRight: 10 },
+  waProgressFill: { height: '100%', borderRadius: 5 },
+  waPercentText: { fontSize: 14, color: '#667781', fontWeight: '900' },
+  waViewVotesBtn: { marginTop: 10, borderTopWidth: 1, borderTopColor: '#f0f2f5', paddingTop: 15, alignItems: 'center' },
+  waViewVotesText: { color: WA_BLUE, fontSize: 13, fontWeight: '700' },
+  voterAvatars: { flexDirection: 'row', marginTop: 10 },
+  voterDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: '#fff', justifyContent: 'center', alignItems: 'center' },
+  voterInitial: { fontSize: 8, fontWeight: '900', color: '#fff' },
+  integrityBadge: { alignItems: 'center', marginTop: 20, flexDirection: 'row', justifyContent: 'center' },
+  integrityText: { fontSize: 12, color: '#667781', fontWeight: '500', marginLeft: 8 },
 });

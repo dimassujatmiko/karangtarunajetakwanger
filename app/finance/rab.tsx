@@ -11,7 +11,7 @@ import {
   TextStyle,
   View, // Standard View
 } from 'react-native';
-import { Text, View as ThemedView } from '@/components/Themed'; // Themed View as alias
+import { Text, View as ThemedView } from '@/components/Themed';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../constants/Colors';
 import { Stack, useRouter } from 'expo-router';
@@ -91,9 +91,9 @@ export default function RABScreen() {
         >
           <Ionicons name="chevron-back" size={26} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitleText as TextStyle}>Proposal RAB</Text>
+        <Text style={styles.headerTitleText as TextStyle}>Manajemen Anggaran</Text>
         <TouchableOpacity style={styles.addBtn as ViewStyle}>
-          <Ionicons name="add-circle" size={28} color="#fff" />
+          <Ionicons name="add-circle-outline" size={28} color="#fff" />
         </TouchableOpacity>
       </View>
 
@@ -102,8 +102,8 @@ export default function RABScreen() {
         contentContainerStyle={{ paddingBottom: 100 }}
       >
         <View style={styles.heroSummary as ViewStyle}>
-          <Text style={styles.heroTitle as TextStyle}>Manajemen Anggaran</Text>
-          <Text style={styles.heroSubtitle as TextStyle}>Kelola rencana pembiayaan kegiatan Karang Taruna secara teliti.</Text>
+          <Text style={styles.heroTitle as TextStyle}>Proposal RAB</Text>
+          <Text style={styles.heroSubtitle as TextStyle}>Pantau transparansi alokasi dana dan realisasi pengeluaran organisasi.</Text>
         </View>
 
         <View style={[styles.mainContentWrapper as ViewStyle, { backgroundColor: '#f8fafc' }]}>
@@ -127,7 +127,7 @@ function RABAccordionItem({ rab, isExpanded, onToggle }: { rab: any, isExpanded:
   return (
     <View style={styles.rabCard as ViewStyle}>
       <TouchableOpacity 
-        activeOpacity={0.8} 
+        activeOpacity={0.9} 
         onPress={onToggle}
         style={styles.cardHeader as ViewStyle}
       >
@@ -153,7 +153,7 @@ function RABAccordionItem({ rab, isExpanded, onToggle }: { rab: any, isExpanded:
         {/* Progress Bar (mini) */}
         {!isExpanded && (
           <View style={styles.miniProgressContainer as ViewStyle}>
-            <View style={[styles.progressBarBg as ViewStyle, { height: 4 }]}>
+            <View style={[styles.progressBarBg as ViewStyle, { height: 6, backgroundColor: '#f1f5f9' }]}>
               <View style={[styles.progressBarFill as ViewStyle, { width: `${percentage}%`, backgroundColor: ACCENT_GREEN }]} />
             </View>
           </View>
@@ -173,16 +173,16 @@ function RABAccordionItem({ rab, isExpanded, onToggle }: { rab: any, isExpanded:
               <View style={[styles.progressBarFill as ViewStyle, { width: `${percentage}%`, backgroundColor: ACCENT_GREEN }]} />
             </View>
             <View style={styles.spentRow as ViewStyle}>
-              <Text style={styles.spentLabel as TextStyle}>Terpakai: <Text style={styles.spentValue as TextStyle}>Rp {rab.spent.toLocaleString('id-ID')}</Text></Text>
+              <Text style={styles.spentLabel as TextStyle}>Dana Terpakai: <Text style={styles.spentValue as TextStyle}>Rp {rab.spent.toLocaleString('id-ID')}</Text></Text>
             </View>
           </View>
 
           <View style={styles.itemsList as ViewStyle}>
-            <Text style={styles.itemsHeadline as TextStyle}>Rincian Pengeluaran</Text>
+            <Text style={styles.itemsHeadline as TextStyle}>Rincian Item Biaya</Text>
             {rab.items.map((item: any, i: number) => (
               <View key={i} style={styles.itemRow as ViewStyle}>
                 <View style={styles.itemBullet as ViewStyle} />
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, backgroundColor: 'transparent' }}>
                   <Text style={styles.itemName as TextStyle}>{item.name}</Text>
                   <Text style={styles.itemSub as TextStyle}>Target: Rp {item.budget.toLocaleString('id-ID')}</Text>
                 </View>
@@ -192,8 +192,8 @@ function RABAccordionItem({ rab, isExpanded, onToggle }: { rab: any, isExpanded:
           </View>
 
           <TouchableOpacity style={styles.downloadBtn as ViewStyle}>
-            <Ionicons name="document-text" size={18} color="#fff" />
-            <Text style={styles.downloadText as TextStyle}>Unduh PDF RAB</Text>
+            <Ionicons name="document-text-outline" size={18} color="#fff" />
+            <Text style={styles.downloadText as TextStyle}>Unduh Laporan PDF</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   heroSummary: { paddingHorizontal: 25, paddingBottom: 40 },
   heroTitle: { fontSize: 28, fontWeight: '900', color: '#fff', marginBottom: 8 },
   heroSubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.6)', fontWeight: '400', lineHeight: 22 },
-  mainContentWrapper: { borderTopLeftRadius: 35, borderTopRightRadius: 35, padding: 22, paddingTop: 30, minHeight: 800 },
+  mainContentWrapper: { borderTopLeftRadius: 35, borderTopRightRadius: 35, padding: 22, paddingTop: 30, minHeight: 1000 },
   rabCard: {
     backgroundColor: '#fff',
     borderRadius: 24,
@@ -240,34 +240,34 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   cardHeader: { padding: 20, backgroundColor: '#fff' },
-  headerTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, backgroundColor: '#fff' },
+  headerTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15, backgroundColor: '#fff' },
   statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
-  statusText: { fontSize: 10, fontWeight: '500' },
+  statusText: { fontSize: 10, fontWeight: '800' },
   dateText: { fontSize: 11, color: '#94a3b8', fontWeight: '500' },
   cardTitle: { fontSize: 18, fontWeight: '900', color: '#1e293b', marginBottom: 15, backgroundColor: '#fff' },
   amountSummary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', backgroundColor: '#fff' },
   amountCol: { backgroundColor: '#fff' },
   amountLabel: { fontSize: 11, color: '#64748b', fontWeight: '400', marginBottom: 4 },
-  amountValue: { fontSize: 16, fontWeight: '900', color: '#1e293b' },
+  amountValue: { fontSize: 17, fontWeight: '900', color: '#1e293b' },
   iconCircle: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#f8fafc', justifyContent: 'center', alignItems: 'center' },
-  miniProgressContainer: { marginTop: 15, backgroundColor: '#fff' },
-  progressBarBg: { height: 8, backgroundColor: '#f1f5f9', borderRadius: 4, overflow: 'hidden' },
-  progressBarFill: { height: '100%', borderRadius: 4 },
+  miniProgressContainer: { marginTop: 18, backgroundColor: '#fff' },
+  progressBarBg: { height: 10, backgroundColor: '#f1f5f9', borderRadius: 5, overflow: 'hidden' },
+  progressBarFill: { height: '100%', borderRadius: 5 },
   expandedContent: { padding: 20, paddingTop: 0, backgroundColor: '#fff' },
   divider: { height: 1, backgroundColor: '#f1f5f9', marginBottom: 20 },
-  fullProgressSection: { marginBottom: 25, backgroundColor: '#fff' },
+  fullProgressSection: { marginBottom: 30, backgroundColor: '#fff' },
   progressTextRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8, backgroundColor: '#fff' },
   progressLabel: { fontSize: 12, color: '#64748b', fontWeight: '500' },
   progressValue: { fontSize: 12, fontWeight: '900', color: THEME_GREEN },
-  spentRow: { marginTop: 8, backgroundColor: '#fff' },
+  spentRow: { marginTop: 10, backgroundColor: '#fff' },
   spentLabel: { fontSize: 12, color: '#94a3b8', fontWeight: '400' },
   spentValue: { color: ACCENT_GREEN, fontWeight: '900' },
-  itemsList: { marginBottom: 25, backgroundColor: '#fff' },
-  itemsHeadline: { fontSize: 14, fontWeight: '900', color: '#1e293b', marginBottom: 15 },
-  itemRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, backgroundColor: '#fff' },
+  itemsList: { marginBottom: 30, backgroundColor: '#fff' },
+  itemsHeadline: { fontSize: 14, fontWeight: '900', color: '#1e293b', marginBottom: 18 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 15, backgroundColor: '#fff' },
   itemBullet: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#cbd5e1', marginRight: 12 },
-  itemName: { fontSize: 13, color: '#334155', fontWeight: '500' },
-  itemSub: { fontSize: 11, color: '#94a3b8', fontWeight: '400' },
+  itemName: { fontSize: 13, color: '#334155', fontWeight: '900' },
+  itemSub: { fontSize: 11, color: '#94a3b8', fontWeight: '400', marginTop: 2 },
   itemActual: { fontSize: 13, fontWeight: '900', color: '#1e293b' },
   downloadBtn: { backgroundColor: THEME_GREEN, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingVertical: 14, borderRadius: 16 },
   downloadText: { color: '#fff', fontSize: 14, fontWeight: '900', marginLeft: 10 },
